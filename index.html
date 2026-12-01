@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/newno-ds-v3-2-6f9f5432-dde5-4436-a67d-365c0d08ee02/fonts/fonts.css">
+<link rel="stylesheet" href="_ds/newno-ds-v3-2-6f9f5432-dde5-4436-a67d-365c0d08ee02/_ds_bundle.css">
+<link rel="stylesheet" href="_ds/newno-ds-v3-2-6f9f5432-dde5-4436-a67d-365c0d08ee02/styles.css">
+<script src="_ds/newno-ds-v3-2-6f9f5432-dde5-4436-a67d-365c0d08ee02/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;}
+*{box-sizing:border-box;}
+a{color:var(--fg1);text-decoration-color:var(--line);}
+a:hover{color:var(--accent-deep);}
+textarea,input,select,button{font-family:var(--font-ui);}
+</style>
+</helmet>
+<div data-screen-label="Prompts de guion" style="height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg1);font-family:var(--font-ui);">
+  <header style="height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;border-bottom:1px solid var(--line-2);">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+      <span style="width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;">N</span>
+      <span style="font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-0.01em;">Newno</span>
+      <span style="width:1px;height:18px;background:var(--line);"></span>
+      <span style="font-size:13.5px;font-weight:500;color:var(--fg2);white-space:nowrap;">CooperVision: Reel Prompts<br></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+      <sc-if value="{{ notConfirmNew }}" hint-placeholder-val="{{ true }}">
+        <span style="font-size:12px;color:var(--fg3);display:inline-flex;align-items:center;gap:6px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="check" size="{{ 14 }}" hint-size="14px,14px"></x-import>Guardado en este navegador</span>
+        <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="ghost" onClick="{{ askNew }}" hint-size="150px,40px"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="plus" size="{{ 16 }}" hint-size="16px,16px"></x-import>Nuevo proyecto</x-import>
+      </sc-if>
+      <sc-if value="{{ confirmNew }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:13px;color:var(--fg2);">Se borran el copy y las placas. La configuración se mantiene.</span>
+        <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="ghost" onClick="{{ cancelNew }}" hint-size="100px,40px">Cancelar</x-import>
+        <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="dark" onClick="{{ doNew }}" hint-size="160px,40px">Empezar de cero</x-import>
+      </sc-if>
+    </div>
+  </header>
+
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;overflow:auto;">
+    <main style="flex:3 1 540px;min-width:0;height:100%;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px;">
+
+      <section style="background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-e1);flex-shrink:0;">
+        <div onClick="{{ toggleConfig }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px;cursor:pointer;">
+          <div style="display:flex;align-items:baseline;gap:12px;min-width:0;flex-wrap:wrap;">
+            <h3 style="margin:0;">Configuración general</h3>
+            <span style="font-size:12.5px;color:var(--fg2);">{{ configSummary }}</span>
+          </div>
+          <span style="display:inline-flex;color:var(--fg2);transition:transform var(--dur-base) var(--ease);transform:{{ configRot }};"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="nav-arrow-down" size="{{ 18 }}" hint-size="18px,18px"></x-import></span>
+        </div>
+        <sc-if value="{{ configOpen }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:2px 20px 20px;display:flex;flex-direction:column;gap:18px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;color:var(--fg2);">Categoría</span>
+                <sc-if value="{{ notAddingCat }}" hint-placeholder-val="{{ true }}">
+                  <select class="input" value="{{ config.categoria }}" onChange="{{ onCat }}" style="width:100%;cursor:pointer;">
+                    <sc-for list="{{ catOptions }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for>
+                    <option value="__new">+ Nueva categoría…</option>
+                  </select>
+                </sc-if>
+                <sc-if value="{{ addingCat }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:6px;">
+                    <input class="input" value="{{ newCat }}" onChange="{{ onNewCat }}" onKeyDown="{{ onNewCatKey }}" ref="{{ newCatRef }}" placeholder="Nombre de la categoría" style="flex:1;min-width:0;">
+                    <button class="btn btn--dark" onClick="{{ addCat }}" style="padding:8px 12px;">Añadir</button>
+                    <button class="btn btn--ghost" onClick="{{ cancelCat }}" title="Cancelar" style="padding:8px 10px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="xmark" size="{{ 16 }}" hint-size="16px,16px"></x-import></button>
+                  </div>
+                </sc-if>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;color:var(--fg2);">Etiqueta IA</span>
+                <select class="input" value="{{ config.etiqueta }}" onChange="{{ onEtiqueta }}" style="width:100%;cursor:pointer;">
+                  <option value="AUDIO GENERADO POR IA">AUDIO GENERADO POR IA</option>
+                  <option value="VIDEO Y AUDIO GENERADO POR IA">VIDEO Y AUDIO GENERADO POR IA</option>
+                  <option value="">Sin etiqueta</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;">
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;color:var(--fg2);">Capa oscura</span>
+                <div style="position:relative;">
+                  <input class="input" type="number" min="0" max="100" value="{{ config.opacidad }}" onChange="{{ onOpacidad }}" style="width:100%;padding-right:34px;font-variant-numeric:tabular-nums;">
+                  <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--fg3);pointer-events:none;">%</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;color:var(--fg2);">Máx. líneas por texto</span>
+                <div style="position:relative;">
+                  <input class="input" type="number" min="1" max="6" value="{{ config.maxLineas }}" onChange="{{ onMaxLineas }}" style="width:100%;padding-right:52px;font-variant-numeric:tabular-nums;">
+                  <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--fg3);pointer-events:none;">líneas</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;color:var(--fg2);">Aviso FOOTAGE desde</span>
+                <div style="position:relative;">
+                  <input class="input" type="number" min="10" max="200" value="{{ config.umbral }}" onChange="{{ onUmbral }}" style="width:100%;padding-right:44px;font-variant-numeric:tabular-nums;">
+                  <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--fg3);pointer-events:none;">car.</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;color:var(--fg2);">Cierre con logo</span>
+                <div style="position:relative;">
+                  <input class="input" type="number" min="0" max="30" step="0.5" value="{{ config.cierre }}" onChange="{{ onCierre }}" style="width:100%;padding-right:30px;font-variant-numeric:tabular-nums;">
+                  <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--fg3);pointer-events:none;">s</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Toggle" on="{{ config.sync }}" onClick="{{ tSync }}" hint-size="40px,23px"></x-import>
+                <span onClick="{{ tSync }}" style="font-size:13.5px;cursor:pointer;">Sincronizar con audio adjunto</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Toggle" on="{{ config.enlaces }}" onClick="{{ tEnlaces }}" hint-size="40px,23px"></x-import>
+                <span onClick="{{ tEnlaces }}" style="font-size:13.5px;cursor:pointer;">Incluir enlaces de footage</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Toggle" on="{{ config.refs }}" onClick="{{ tRefs }}" hint-size="40px,23px"></x-import>
+                <span onClick="{{ tRefs }}" style="font-size:13.5px;cursor:pointer;">Incluir referencias</span>
+                <span style="font-size:12px;color:var(--fg3);">Placa antes del cierre con logo</span>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+
+      <section style="background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-e1);flex-shrink:0;">
+        <div onClick="{{ toggleCopy }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px;cursor:pointer;">
+          <div style="display:flex;align-items:baseline;gap:12px;min-width:0;flex-wrap:wrap;">
+            <h3 style="margin:0;">Copy in</h3>
+            <span style="font-size:12.5px;color:var(--fg2);">{{ copyInfo }}</span>
+          </div>
+          <span style="display:inline-flex;color:var(--fg2);transition:transform var(--dur-base) var(--ease);transform:{{ copyRot }};"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="nav-arrow-down" size="{{ 18 }}" hint-size="18px,18px"></x-import></span>
+        </div>
+        <sc-if value="{{ copyOpen }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:2px 20px 20px;display:flex;flex-direction:column;gap:12px;">
+            <textarea class="input" value="{{ copyIn }}" onChange="{{ onCopyIn }}" rows="6" placeholder="Pegá una frase por línea, con o sin viñetas (•, *, -).
+También acepta un guion etiquetado:
+FOOTAGE: texto
+TEXTO: texto" style="width:100%;resize:vertical;line-height:1.55;font-size:13.5px;min-height:120px;"></textarea>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+              <sc-if value="{{ confirmReplace }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:13px;color:var(--fg2);margin-right:auto;">{{ replaceMsg }}</span>
+                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="ghost" onClick="{{ cancelReplace }}" hint-size="100px,40px">Cancelar</x-import>
+                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="dark" onClick="{{ createPlacas }}" hint-size="120px,40px">Reemplazar</x-import>
+              </sc-if>
+              <sc-if value="{{ notConfirmReplace }}" hint-placeholder-val="{{ true }}">
+                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="dark" onClick="{{ createPlacas }}" disabled="{{ cannotCreate }}" hint-size="140px,40px"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="arrow-down" size="{{ 16 }}" hint-size="16px,16px"></x-import>Crear placas</x-import>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+
+      <section style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:baseline;gap:12px;">
+            <h3 style="margin:0;">Placas</h3>
+            <span style="font-size:12.5px;color:var(--fg2);font-variant-numeric:tabular-nums;">{{ placasMeta }}</span>
+          </div>
+          <button class="btn btn--ghost" onClick="{{ addPlaca }}" style="padding:7px 12px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="plus" size="{{ 16 }}" hint-size="16px,16px"></x-import>Añadir placa</button>
+        </div>
+
+        <sc-if value="{{ hasPlacas }}" hint-placeholder-val="{{ true }}">
+          <div onDragOver="{{ onListDragOver }}" onDrop="{{ onDrop }}" style="display:flex;flex-direction:column;gap:12px;">
+            <sc-for list="{{ placas }}" as="p" hint-placeholder-count="4">
+              <div data-placa="{{ p.id }}" onDragOver="{{ p.onDragOver }}" style="position:relative;opacity:{{ p.opacity }};transition:opacity var(--dur-fast) var(--ease);">
+                <sc-if value="{{ p.dropBefore }}"><div style="position:absolute;left:0;right:0;top:-7px;height:2px;border-radius:2px;background:var(--fg1);"></div></sc-if>
+                <sc-if value="{{ p.dropAfter }}"><div style="position:absolute;left:0;right:0;bottom:-7px;height:2px;border-radius:2px;background:var(--fg1);"></div></sc-if>
+                <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-e1);">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line-2);">
+                    <div draggable="true" onDragStart="{{ p.onDragStart }}" onDragEnd="{{ onDragEnd }}" title="Arrastrá para reordenar" style="display:flex;align-items:center;gap:4px;padding:6px 8px 6px 4px;border-radius:8px;cursor:grab;color:var(--fg3);" style-hover="background:var(--gray-100);color:var(--fg1);">
+                      <span style="display:inline-flex;transform:rotate(90deg);"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="more-horiz" size="{{ 16 }}" stroke="{{ 2 }}" hint-size="16px,16px"></x-import></span>
+                      <span style="font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--fg1);font-variant-numeric:tabular-nums;">{{ p.num }}</span>
+                    </div>
+                    <x-import component-from-global-scope="NewnoDesignSystem019e1d.Segmented" options="{{ typeOptions }}" value="{{ p.typeVal }}" onChange="{{ p.onType }}" hint-size="180px,36px"></x-import>
+                    <div style="flex:1;"></div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <button class="btn btn--ghost" onClick="{{ p.onStartSplit }}" disabled="{{ p.cannotSplit }}" title="Dividir en dos placas" style="padding:6px 10px;font-size:12.5px;opacity:{{ p.splitOpacity }};">Dividir</button>
+                      <button class="btn btn--ghost" onClick="{{ p.onMerge }}" disabled="{{ p.isLast }}" title="Unir con la siguiente" style="padding:6px 10px;font-size:12.5px;opacity:{{ p.mergeOpacity }};"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="arrow-down" size="{{ 14 }}" hint-size="14px,14px"></x-import>Unir</button>
+                      <button class="btn btn--ghost" onClick="{{ p.onDuplicate }}" title="Duplicar" style="padding:7px 8px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="multiple-pages" size="{{ 16 }}" hint-size="16px,16px"></x-import></button>
+                      <button class="btn btn--ghost" onClick="{{ p.onDelete }}" title="Borrar" style="padding:7px 8px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="trash" size="{{ 16 }}" hint-size="16px,16px"></x-import></button>
+                    </div>
+                  </div>
+
+                  <sc-if value="{{ p.isSplitting }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;">
+                      <span style="font-size:13px;color:var(--fg2);">Hacé clic entre dos palabras para mover el corte.</span>
+                      <div style="font-family:var(--font-display);font-size:16px;line-height:2;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;user-select:none;">
+                        <sc-for list="{{ p.splitTokens }}" as="tk"><sc-if value="{{ tk.hasGap }}"><span onClick="{{ tk.onGap }}" title="Cortar acá" style="display:inline-block;width:16px;height:1.5em;vertical-align:middle;cursor:pointer;position:relative;border-radius:4px;" style-hover="background:var(--accent-soft);"><span style="position:absolute;left:50%;top:2px;bottom:2px;transform:translateX(-50%);width:{{ tk.barW }};background:{{ tk.barBg }};border-radius:2px;"></span></span></sc-if><span>{{ tk.t }}</span></sc-for>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+                        <div style="padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;display:flex;flex-direction:column;gap:4px;">
+                          <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--fg2);">Placa {{ p.num }}</span>
+                          <span style="font-size:13.5px;">{{ p.splitA }}</span>
+                        </div>
+                        <div style="padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;display:flex;flex-direction:column;gap:4px;">
+                          <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--fg2);">Placa {{ p.numNext }}</span>
+                          <span style="font-size:13.5px;">{{ p.splitB }}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <button class="btn btn--ghost" onClick="{{ p.onCancelSplit }}">Cancelar</button>
+                        <button class="btn btn--dark" onClick="{{ p.onConfirmSplit }}">Dividir acá</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ p.isFootage }}" hint-placeholder-val="{{ true }}">
+                    <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;">
+                      <div style="position:relative;">
+                        <textarea class="input" value="{{ p.text }}" onChange="{{ p.onText }}" rows="2" placeholder="Texto sobre el video" style="width:100%;resize:vertical;font-size:15px;line-height:1.45;padding:10px 64px 10px 12px;field-sizing:content;min-height:48px;"></textarea>
+                        <span style="position:absolute;right:12px;top:11px;font-size:11.5px;font-weight:500;color:{{ p.countColor }};font-variant-numeric:tabular-nums;pointer-events:none;">{{ p.countLabel }}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span style="font-size:12px;font-weight:600;color:var(--fg2);display:inline-flex;align-items:center;gap:6px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="play" size="{{ 14 }}" hint-size="14px,14px"></x-import>Enlace al video</span>
+                        <input class="input" value="{{ p.link }}" onChange="{{ p.onLink }}" placeholder="https://… (opcional)" style="flex:1 1 220px;min-width:0;padding:8px 10px;">
+                      </div>
+                      <sc-if value="{{ p.showWarn }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);">
+                          <div style="flex:1 1 220px;font-size:13px;line-height:1.4;"><strong>Probablemente ocupe más de {{ maxLines }} líneas.</strong> Tiene {{ p.len }} caracteres; el umbral es {{ umbral }}.</div>
+                          <div style="display:flex;gap:6px;">
+                            <button class="btn btn--ghost" onClick="{{ p.onSuggestSplit }}" style="background:var(--card);padding:6px 10px;font-size:12.5px;">Dividir en dos placas</button>
+                            <button class="btn btn--ghost" onClick="{{ p.onIgnore }}" style="border-color:transparent;color:var(--warn-ink);padding:6px 10px;font-size:12.5px;">Ignorar</button>
+                          </div>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ p.isTexto }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:14px 16px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;">
+                      <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:12px;">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                          <span style="font-size:12px;font-weight:600;color:var(--fg2);">Alineación</span>
+                          <x-import component-from-global-scope="NewnoDesignSystem019e1d.Segmented" options="{{ alignOptions }}" value="{{ p.alignVal }}" onChange="{{ p.onAlign }}" hint-size="180px,36px"></x-import>
+                          <div style="flex:1;"></div>
+                          <sc-if value="{{ p.notEditing }}">
+                            <button class="btn btn--ghost" onClick="{{ p.onEdit }}" style="padding:6px 10px;font-size:12.5px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="edit-pencil" size="{{ 14 }}" hint-size="14px,14px"></x-import>Editar texto</button>
+                          </sc-if>
+                        </div>
+
+                        <sc-if value="{{ p.isEditing }}">
+                          <div style="display:flex;flex-direction:column;gap:8px;">
+                            <textarea class="input" value="{{ p.text }}" onChange="{{ p.onText }}" rows="2" placeholder="Texto de la placa" style="width:100%;resize:vertical;font-size:15px;line-height:1.45;field-sizing:content;min-height:48px;"></textarea>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                              <span style="font-size:12px;color:var(--fg3);">Los estilos se conservan en las palabras que no cambian.</span>
+                              <button class="btn btn--dark" onClick="{{ p.onDoneEdit }}" style="padding:7px 12px;">Listo</button>
+                            </div>
+                          </div>
+                        </sc-if>
+
+                        <sc-if value="{{ p.notEditing }}">
+                          <div onMouseDown="{{ p.onAreaDown }}" style="padding:12px 14px;border:1px solid var(--line-2);border-radius:10px;user-select:none;cursor:text;text-align:{{ p.textAlign }};font-family:var(--font-display);line-height:1.65;min-height:56px;color:var(--fg1);">
+                            <sc-for list="{{ p.lines }}" as="ln"><div><sc-for list="{{ ln.segs }}" as="sg"><span style="font-weight:{{ sg.fw }};font-size:{{ sg.fs }};background:{{ sg.bg }};padding:{{ sg.pad }};border-radius:999px;box-decoration-break:clone;-webkit-box-decoration-break:clone;"><sc-for list="{{ sg.words }}" as="w"><span onMouseDown="{{ w.onDown }}" onMouseEnter="{{ w.onEnter }}" style="background:{{ w.bg }};box-shadow:{{ w.sh }};border-radius:2px;">{{ w.t }}</span></sc-for></span>{{ sg.sep }}</sc-for></div></sc-for>
+                            <sc-if value="{{ p.isEmptyText }}"><span style="font-family:var(--font-ui);font-size:13px;color:var(--fg3);">Sin texto. Tocá «Editar texto».</span></sc-if>
+                          </div>
+                        </sc-if>
+
+                        <sc-if value="{{ p.hasSel }}">
+                          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-e2);background:var(--card);">
+                            <span style="font-size:12px;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums;">{{ p.selLabel }}</span>
+                            <x-import component-from-global-scope="NewnoDesignSystem019e1d.Segmented" options="{{ weightOptions }}" value="{{ p.tbWeight }}" onChange="{{ p.onWeight }}" hint-size="130px,36px"></x-import>
+                            <x-import component-from-global-scope="NewnoDesignSystem019e1d.Segmented" options="{{ sizeOptions }}" value="{{ p.tbSize }}" onChange="{{ p.onSize }}" hint-size="230px,36px"></x-import>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                              <x-import component-from-global-scope="NewnoDesignSystem019e1d.Toggle" on="{{ p.tbPill }}" onClick="{{ p.onPill }}" hint-size="40px,23px"></x-import>
+                              <span onClick="{{ p.onPill }}" style="font-size:13px;cursor:pointer;">Pastilla</span>
+                            </div>
+                            <sc-if value="{{ p.canNl }}">
+                              <div style="display:flex;align-items:center;gap:8px;">
+                                <x-import component-from-global-scope="NewnoDesignSystem019e1d.Toggle" on="{{ p.tbNl }}" onClick="{{ p.onNl }}" hint-size="40px,23px"></x-import>
+                                <span onClick="{{ p.onNl }}" style="font-size:13px;cursor:pointer;">Línea nueva</span>
+                              </div>
+                            </sc-if>
+                            <button class="btn btn--ghost" onClick="{{ p.onReset }}" style="border-color:transparent;padding:6px 8px;font-size:12.5px;margin-left:auto;">Restablecer</button>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ p.noSel }}">
+                          <span style="font-size:12.5px;color:var(--fg2);">Arrastrá sobre las palabras para seleccionar un segmento y darle estilo. Lo que no marques queda Book + Chico.</span>
+                        </sc-if>
+                      </div>
+
+                      <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                        <div style="width:{{ pvW }};height:{{ pvH }};border-radius:8px;background:var(--gray-100);border:1px solid var(--line-2);padding:10px;display:flex;flex-direction:column;justify-content:center;text-align:{{ p.textAlign }};overflow:hidden;font-family:var(--font-display);color:var(--fg1);">
+                          <sc-for list="{{ p.pvLines }}" as="ln"><div style="line-height:1.35;"><sc-for list="{{ ln.segs }}" as="sg"><span style="font-size:{{ sg.fs }};font-weight:{{ sg.fw }};background:{{ sg.bg }};padding:{{ sg.pad }};border-radius:999px;box-decoration-break:clone;-webkit-box-decoration-break:clone;">{{ sg.text }}</span>{{ sg.sep }}</sc-for></div></sc-for>
+                        </div>
+                        <span style="font-size:11px;color:var(--fg3);font-variant-numeric:tabular-nums;">{{ ratioLabel }}</span>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+
+            <sc-if value="{{ refsOn }}" hint-placeholder-val="{{ false }}">
+              <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-e1);">
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line-2);">
+                  <span style="font-family:var(--font-mono);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;padding-left:22px;">{{ refsNum }}</span>
+                  <span style="font-size:13.5px;font-weight:600;">Referencias</span>
+                  <span style="font-size:12.5px;color:var(--fg2);">Va siempre antes del cierre con logo.</span>
+                </div>
+                <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px;">
+                  <sc-for list="{{ refBlocks }}" as="rb" hint-placeholder-count="1">
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="font-size:12px;font-weight:600;color:var(--fg2);flex-shrink:0;">Título</span>
+                        <input class="input" value="{{ rb.title }}" onChange="{{ rb.onTitle }}" placeholder="{{ rb.placeholder }}" style="flex:1;min-width:0;padding:8px 10px;font-weight:600;">
+                        <button class="btn btn--ghost" onClick="{{ rb.onRemove }}" title="Quitar" style="padding:7px 8px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="trash" size="{{ 16 }}" hint-size="16px,16px"></x-import></button>
+                      </div>
+                      <textarea class="input" value="{{ rb.text }}" onChange="{{ rb.onText }}" rows="2" placeholder="Texto" style="width:100%;resize:vertical;font-size:13.5px;line-height:1.5;field-sizing:content;min-height:56px;"></textarea>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ refsEmpty }}">
+                    <span style="font-size:12.5px;color:var(--fg2);">Añadí notas al pie y/o referencias. Si la placa queda vacía no se incluye en el prompt.</span>
+                  </sc-if>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <sc-if value="{{ canAddNotas }}"><button class="btn btn--ghost" onClick="{{ addNotas }}" style="padding:7px 12px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="plus" size="{{ 16 }}" hint-size="16px,16px"></x-import>Notas al pie</button></sc-if>
+                    <sc-if value="{{ canAddRefs }}"><button class="btn btn--ghost" onClick="{{ addRefs }}" style="padding:7px 12px;"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="plus" size="{{ 16 }}" hint-size="16px,16px"></x-import>Referencias</button></sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px dashed var(--line);border-radius:14px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-mono);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;padding-left:22px;">{{ cierreNum }}</span>
+              <span style="font-size:13.5px;font-weight:600;">Cierre logo ({{ cierreDur }}s)</span>
+              <span style="font-size:12.5px;color:var(--fg2);">Se agrega solo al final del script.</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ noPlacas }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px dashed var(--line);border-radius:14px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;">
+            <h3 style="margin:0;">Todavía no hay placas</h3>
+            <span style="font-size:13px;color:var(--fg2);max-width:380px;text-wrap:pretty;">Pegá el copy arriba y tocá «Crear placas», o añadí una placa vacía.</span>
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn btn--ghost" onClick="{{ addPlaca }}"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="plus" size="{{ 16 }}" hint-size="16px,16px"></x-import>Añadir placa</button>
+              <button class="btn btn--ghost" onClick="{{ loadDemo }}"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="sparks" size="{{ 16 }}" hint-size="16px,16px"></x-import>Cargar proyecto demo</button>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </main>
+
+    <aside style="flex:2 1 380px;min-width:0;height:100%;display:flex;flex-direction:column;border-left:1px solid var(--line-2);background:var(--bg);">
+      <div style="padding:22px 24px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+          <span class="eyebrow" style="color:var(--fg3);"><span class="dot"></span>En vivo</span>
+          <h2 style="margin:0;">Prompt final</h2>
+          <span style="font-size:12.5px;color:var(--fg2);font-variant-numeric:tabular-nums;">{{ promptMeta }}</span>
+        </div>
+        <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="primary" onClick="{{ copy }}" hint-size="150px,40px"><sc-if value="{{ copied }}"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="check" size="{{ 16 }}" stroke="{{ 2 }}" hint-size="16px,16px"></x-import>Copiado</sc-if><sc-if value="{{ notCopied }}"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="multiple-pages" size="{{ 16 }}" hint-size="16px,16px"></x-import>Copiar prompt</sc-if></x-import>
+      </div>
+      <div style="flex:1;min-height:0;padding:0 24px 20px;display:flex;flex-direction:column;gap:12px;">
+        <div style="flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-e1);padding:18px 20px;font-size:13.5px;line-height:1.6;color:var(--fg1);">
+          <sc-for list="{{ promptLines }}" as="ln" hint-placeholder-count="14"><div style="white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.6em;"><sc-for list="{{ ln.parts }}" as="pt"><sc-if value="{{ pt.isLbl }}"><span style="font-weight:600;">{{ pt.t }}</span></sc-if><sc-if value="{{ pt.isTag }}"><span style="font-family:var(--font-mono);font-size:12px;color:var(--accent-deep);">{{ pt.t }}</span></sc-if><sc-if value="{{ pt.isTxt }}"><span>{{ pt.t }}</span></sc-if></sc-for></div></sc-for>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;color:var(--warn-ink);flex:1 1 200px;">{{ footNote }}</span>
+          <x-import component-from-global-scope="NewnoDesignSystem019e1d.Button" variant="ghost" onClick="{{ copy }}" hint-size="150px,40px"><sc-if value="{{ copied }}"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="check" size="{{ 16 }}" stroke="{{ 2 }}" hint-size="16px,16px"></x-import>Copiado</sc-if><sc-if value="{{ notCopied }}"><x-import component-from-global-scope="NewnoDesignSystem019e1d.Icon" name="multiple-pages" size="{{ 16 }}" hint-size="16px,16px"></x-import>Copiar prompt</sc-if></x-import>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <sc-if value="{{ hasUndo }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:10px;background:var(--fg1);color:var(--bg);box-shadow:var(--shadow-e3);font-size:13px;">
+      <span>{{ undoLabel }}</span>
+      <button onClick="{{ doUndo }}" style="background:transparent;border:none;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:6px 8px;border-radius:6px;" style-hover="background:rgba(255,255,255,.08);">Deshacer</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;placaSpacing&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Línea en blanco&quot;,&quot;Salto simple&quot;],&quot;default&quot;:&quot;Línea en blanco&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prompt&quot;},&quot;highlight&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prompt&quot;},&quot;defaultType&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;FOOTAGE&quot;,&quot;TEXTO&quot;],&quot;default&quot;:&quot;FOOTAGE&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Copy in&quot;}}">
+const LS_P='newno-guion:project:v1',LS_C='newno-guion:categories:v2';
+const SZ_OUT={c:'chico',m:'mediano',g:'grande'},SZ_LBL={c:'Chico',m:'Mediano',g:'Grande'},SZ_KEY={Chico:'c',Mediano:'m',Grande:'g'};
+const SZ_TOK={c:'14px',m:'17px',g:'20px'},SZ_PV={c:'7.5px',m:'9.5px',g:'12px'};
+const REF_DEF={notas:{on:false,title:'Notas al pie',text:''},refs:{on:false,title:'Referencias',text:''}};
+const REF_LBL={notas:'Notas al pie',refs:'Referencias'};
+const D_CATS=['Innovación','Salud Visual','Mundo Lentillas','Control de Miopía'];
+const FORMATS={'Vertical 9:16':{out:'vertical 9:16',w:'108px',h:'192px',r:'9:16'},'Cuadrado 1:1':{out:'cuadrado 1:1',w:'150px',h:'150px',r:'1:1'},'Horizontal 16:9':{out:'horizontal 16:9',w:'208px',h:'117px',r:'16:9'}};
+const DEF_CFG={cliente:'CooperVision',categoria:'Innovación',formato:'Vertical 9:16',opacidad:25,maxLineas:2,umbral:45,cierre:3,sync:true,etiqueta:'AUDIO GENERADO POR IA',enlaces:false,refs:false};
+const DSTY={b:false,sz:'c',p:false,n:false};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const wordsOf=t=>String(t||'').trim().split(/\s+/).filter(Boolean);
+const norm=(t,st)=>wordsOf(t).map((_,i)=>{const o=(st&&st[i])||{},x={...DSTY,...o};if('g' in x){if(!o.sz)x.sz=x.g?'g':'c';delete x.g;}return x;});
+const mk=(type,text,o)=>({id:uid(),type,text,link:'',align:'center',styles:[],ignoreWarn:false,...(o||{})});
+const spec=a=>a.flatMap(([c,f])=>Array.from({length:c},(_,i)=>({b:f.includes('b'),sz:f.includes('g')?'g':f.includes('m')?'m':'c',p:f.includes('p'),n:i===0&&f.includes('n')})));
+const numOr=(v,d)=>(v===''||v==null||isNaN(Number(v)))?d:Number(v);
+const pad2=n=>String(n).padStart(2,'0');
+const DEMO_COPY=[
+'* ¿Cómo pasan tus ojos de ver de lejos a ver de cerca?',
+'* Gracias a la acomodación: el cristalino cambia de forma para enfocar con nitidez a cada distancia.',
+'* Esta capacidad de enfoque es máxima en la infancia y disminuye con el paso del tiempo.',
+'* Cuando se pierde de forma progresiva con la edad, hablamos de presbicia o vista cansada.',
+'* Hay soluciones ópticas, tanto en gafas como en lentillas diarias, que aportan más comodidad y ayudan a relajar la acomodación.',
+'* Consulta con tu profesional de la visión.'].join('\n');
+const demoPlacas=()=>[
+mk('footage','¿Cómo pasan tus ojos de ver de lejos a ver de cerca?'),
+mk('texto','Gracias a la acomodación.',{align:'center',styles:spec([[1,''],[3,'bgpn']])}),
+mk('texto','El cristalino cambia de forma para enfocar con nitidez a cada distancia.',{align:'left',styles:spec([[5,''],[7,'bg']])}),
+mk('footage','Esta capacidad de enfoque es máxima en la infancia y disminuye con el paso del tiempo.'),
+mk('footage','Cuando se pierde de forma progresiva con la edad, hablamos de presbicia'),
+mk('footage','o vista cansada.'),
+mk('footage','Hay soluciones ópticas, tanto en gafas'),
+mk('footage','como en lentillas diarias, que aportan más comodidad y ayudan a relajar la acomodación.'),
+mk('texto','Consulta con tu profesional de la visión',{align:'left',styles:spec([[2,''],[2,'bgn'],[3,'bgn']])})];
+const segsOf=p=>{const ws=wordsOf(p.text),st=norm(p.text,p.styles),out=[];ws.forEach((w,i)=>{const s=st[i],L=out[out.length-1],nl=i>0&&s.n;if(!L||nl||L.b!==s.b||L.sz!==s.sz||L.p!==s.p)out.push({b:s.b,sz:s.sz,p:s.p,n:nl,start:i,words:[w]});else L.words.push(w);});return out;};
+const tagOf=s=>'['+(s.n?'línea nueva, ':'')+'texto '+(SZ_OUT[s.sz]||'chico')+' '+(s.b?'bold':'book')+(s.p?' en pastilla':'')+']';
+const remap=(ot,os,nt)=>{const ow=wordsOf(ot),nw=wordsOf(nt),st=norm(ot,os);let a=0;while(a<ow.length&&a<nw.length&&ow[a]===nw[a])a++;let z=0;while(z<ow.length-a&&z<nw.length-a&&ow[ow.length-1-z]===nw[nw.length-1-z])z++;const out=st.slice(0,a);const inh=st[a]||st[a-1]||DSTY;for(let k=0;k<nw.length-a-z;k++)out.push({...inh,n:k===0?!!(st[a]&&st[a].n):false});return out.concat(st.slice(ow.length-z));};
+const suggestCut=ws=>{const half=ws.join(' ').length/2;let best=1,bd=Infinity,off=0;for(let i=1;i<ws.length;i++){off+=ws[i-1].length+(i>1?1:0);const d=Math.abs(off-half);if(d<bd){bd=d;best=i;}}return best;};
+const parseCopy=raw=>{const lines=String(raw||'').split(/\r?\n/).map(l=>l.replace(/^\s*[•*\-–—·]+\s*/,'').trim()).filter(Boolean);const re=/^(FOOTAGE|TEXTO)(?:\s+(centro|izquierda))?\s*:\s*(.*)$/i;const labeled=lines.some(l=>re.test(l));const items=lines.map(l=>{const m=labeled&&l.match(re);if(m)return {type:m[1].toUpperCase()==='TEXTO'?'texto':'footage',align:m[2]&&m[2].toLowerCase()==='izquierda'?'left':'center',text:m[3].trim()};return {type:null,align:'center',text:l};}).filter(x=>x.text);return {labeled,items};};
+const refItems=r=>['notas','refs'].map(k=>({k,...REF_DEF[k],...((r&&r[k])||{})})).filter(b=>b.on&&String(b.text||'').trim());
+const buildPrompt=(cfg,placas,single,refsData)=>{
+const fm=FORMATS['Vertical 9:16'].out,cli=String(cfg.cliente||'').trim(),cat=String(cfg.categoria||'').trim();
+const max=Math.max(1,numOr(cfg.maxLineas,2)),op=numOr(cfg.opacidad,25),dur=numOr(cfg.cierre,3);
+const T=t=>({t,k:'txt'}),L=t=>({t,k:'lbl'}),G=t=>({t,k:'tag'});const B=[];
+B.push([[T('Genera otro video nuevo '+fm+' para '+cli+'. Tomar el design system de '+cli)]]);
+B.push([[T('- Categoría: '+cat)]]);
+B.push([[T('- Utiliza imágenes placeholders que después se reemplazarán con videos y sin ningún tipo de animación de escala.')]]);
+B.push([[T('- Los textos que aparezcan solo en '+max+' líneas, evita que aparezcan en '+(max+1)+'.')]]);
+B.push([[T('- La capa oscura que está por encima de los placeholder/footage debe ser de '+op+'%.')]]);
+B.push([[T('- Script:')]]);
+const pl=placas.map((p,i)=>{if(p.type==='texto'){const parts=[L('Placa '+(i+1)+' (solo tipográfico, texto alineado '+(p.align==='left'?'a la izquierda':'al centro')+'):')];segsOf(p).forEach(s=>parts.push(T(' '),G(tagOf(s)),T(' '+s.words.join(' '))));return parts;}return [L('Placa '+(i+1)+' (video fondo):'),T(' '+String(p.text||'').trim())];});
+if(single){if(pl.length)B.push(pl);}else pl.forEach(x=>B.push([x]));
+const ri=cfg.refs?refItems(refsData):[];
+if(ri.length){const parts=[L('Placa '+(placas.length+1)+' (referencias):')];ri.forEach(b=>{const tt=String(b.title||'').trim()||REF_LBL[b.k];parts.push(T(' '),G('[título]'),T(' '+tt+(/:$/.test(tt)?'':':')+' '),G('[texto]'),T(' '+String(b.text).trim()));});B.push([parts]);}
+B.push([[L('Placa '+(placas.length+1+(ri.length?1:0))+': Cierre logo ('+dur+'s)')]]);
+if(cfg.sync)B.push([[T('También debe estar sincronizado con el audio adjunto.')]]);
+if(cfg.etiqueta)B.push([[T('Incluye la etiqueta "'+cfg.etiqueta+'"')]]);
+const refs=placas.map((p,i)=>({p,i})).filter(x=>x.p.type==='footage'&&String(x.p.link||'').trim());
+if(cfg.enlaces&&refs.length)B.push([[T('Referencias de footage:')]].concat(refs.map(x=>[T('Placa '+(x.i+1)+': '+x.p.link.trim())])));
+const lines=[];B.forEach((b,i)=>{if(i)lines.push([]);b.forEach(l=>lines.push(l));});
+return {lines,text:lines.map(l=>l.map(x=>x.t).join('')).join('\n'),refsMissing:cfg.enlaces&&!refs.length,refsIncluded:ri.length>0};};
+
+class Component extends DCLogic {
+  state = this.init();
+  newCatRef = React.createRef();
+  init(){
+    const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+    const proj=rd(LS_P),cats=rd(LS_C);
+    const base=proj||{config:{...DEF_CFG,categoria:'Salud Visual'},copyIn:DEMO_COPY,placas:demoPlacas()};
+    const config={...DEF_CFG,...(base.config||{}),formato:'Vertical 9:16',cliente:'CooperVision'};
+    if(!(Array.isArray(cats)&&cats.length?cats:D_CATS).includes(config.categoria))config.categoria=config.categoria==='Salud visual'?'Salud Visual':D_CATS[0];
+    if(typeof config.etiqueta==='boolean')config.etiqueta=config.etiqueta?'AUDIO GENERADO POR IA':'';
+    const r=base.refsData||{};
+    return {config,copyIn:base.copyIn||'',placas:(base.placas||[]).map(p=>({...mk('footage',''),...p})),
+      refsData:{notas:{...REF_DEF.notas,...(r.notas||{})},refs:{...REF_DEF.refs,...(r.refs||{})}},categories:Array.isArray(cats)&&cats.length?cats:D_CATS.slice(),
+      configOpen:true,copyOpen:true,addingCat:false,newCat:'',confirmNew:false,confirmReplace:false,
+      sel:null,splitting:null,editing:null,dragId:null,dropIndex:null,copied:false,flash:'',undo:null};
+  }
+  componentDidMount(){
+    this.onUp=()=>{this.selDrag=null;};
+    this.onKey=e=>{if(e.key==='Escape')this.setState({sel:null,splitting:null,confirmNew:false,confirmReplace:false});};
+    window.addEventListener('mouseup',this.onUp);window.addEventListener('keydown',this.onKey);
+  }
+  componentWillUnmount(){window.removeEventListener('mouseup',this.onUp);window.removeEventListener('keydown',this.onKey);[this.saveT,this.copyT,this.flashT,this.undoT].forEach(clearTimeout);}
+  componentDidUpdate(){
+    const s=this.state,ps=this._prev||{};
+    if(ps.config!==s.config||ps.copyIn!==s.copyIn||ps.placas!==s.placas||ps.refsData!==s.refsData){clearTimeout(this.saveT);this.saveT=setTimeout(()=>{const t=this.state;try{localStorage.setItem(LS_P,JSON.stringify({config:t.config,copyIn:t.copyIn,placas:t.placas,refsData:t.refsData}));}catch(e){}},200);}
+    if(ps.categories!==s.categories){try{localStorage.setItem(LS_C,JSON.stringify(s.categories));}catch(e){}}
+    if(s.addingCat&&!ps.addingCat&&this.newCatRef.current)this.newCatRef.current.focus();
+    this._prev={config:s.config,copyIn:s.copyIn,placas:s.placas,refsData:s.refsData,categories:s.categories,addingCat:s.addingCat};
+  }
+  setCfg(k,v){this.setState(s=>({config:{...s.config,[k]:v}}));}
+  numCfg(k){return e=>this.setCfg(k,e.target.value===''?'':Number(e.target.value));}
+  upd(id,fn){this.setState(s=>({placas:s.placas.map(p=>p.id===id?fn(p):p)}));}
+  flashMsg(t){this.setState({flash:t});clearTimeout(this.flashT);this.flashT=setTimeout(()=>this.setState({flash:''}),2600);}
+  defType(){return (this.props.defaultType||'FOOTAGE')==='TEXTO'?'texto':'footage';}
+  setType(id,v){this.setState(s=>({placas:s.placas.map(p=>p.id===id?{...p,type:v==='TEXTO'?'texto':'footage'}:p),sel:null,editing:s.editing===id?null:s.editing}));}
+  setText(id,val){this.setState(s=>({placas:s.placas.map(p=>p.id===id?{...p,text:val,styles:remap(p.text,p.styles,val)}:p),sel:s.sel&&s.sel.id===id?null:s.sel}));}
+  startSplit(id){const p=this.state.placas.find(x=>x.id===id);const ws=wordsOf(p&&p.text);if(ws.length<2)return;this.setState({splitting:{id,cut:suggestCut(ws)},sel:null,editing:null});}
+  confirmSplit(){const sp=this.state.splitting;if(!sp)return;this.setState(s=>{const i=s.placas.findIndex(p=>p.id===sp.id);if(i<0)return {splitting:null};const p=s.placas[i],ws=wordsOf(p.text),st=norm(p.text,p.styles);
+    const a={...p,text:ws.slice(0,sp.cut).join(' '),styles:st.slice(0,sp.cut),ignoreWarn:false};
+    const b={...p,id:uid(),text:ws.slice(sp.cut).join(' '),styles:st.slice(sp.cut).map((x,k)=>k===0?{...x,n:false}:x),ignoreWarn:false};
+    const pl=s.placas.slice();pl.splice(i,1,a,b);return {placas:pl,splitting:null};});}
+  merge(id){this.setState(s=>{const i=s.placas.findIndex(p=>p.id===id);if(i<0||i>=s.placas.length-1)return null;const p=s.placas[i],q=s.placas[i+1];
+    const m={...p,text:[String(p.text).trim(),String(q.text).trim()].filter(Boolean).join(' '),styles:norm(p.text,p.styles).concat(norm(q.text,q.styles)),link:p.link||q.link,ignoreWarn:false};
+    const pl=s.placas.slice();pl.splice(i,2,m);return {placas:pl,sel:null,splitting:null,editing:null};});}
+  duplicate(id){this.setState(s=>{const i=s.placas.findIndex(p=>p.id===id);if(i<0)return null;const p=s.placas[i];const pl=s.placas.slice();pl.splice(i+1,0,{...p,id:uid(),styles:(p.styles||[]).map(x=>({...x}))});return {placas:pl};});}
+  remove(id){const s=this.state,i=s.placas.findIndex(p=>p.id===id);if(i<0)return;
+    this.setState({placas:s.placas.filter(p=>p.id!==id),undo:{placa:s.placas[i],index:i},sel:null,splitting:s.splitting&&s.splitting.id===id?null:s.splitting});
+    clearTimeout(this.undoT);this.undoT=setTimeout(()=>this.setState({undo:null}),6000);}
+  undoDelete(){const u=this.state.undo;if(!u)return;this.setState(s=>{const pl=s.placas.slice();pl.splice(Math.min(u.index,pl.length),0,u.placa);return {placas:pl,undo:null};});}
+  addPlaca(){const p=mk(this.defType(),'');this.setState(s=>({placas:s.placas.concat(p),editing:p.type==='texto'?p.id:s.editing}));}
+  wordDown(e,id,i){e.preventDefault();e.stopPropagation();const s=this.state.sel;
+    if(e.shiftKey&&s&&s.id===id)this.setState({sel:{...s,b:i}});else this.setState({sel:{id,a:i,b:i}});this.selDrag=id;}
+  wordEnter(id,i){if(this.selDrag===id)this.setState(s=>({sel:s.sel?{...s.sel,b:i}:s.sel}));}
+  selRange(){const s=this.state.sel;return s?[Math.min(s.a,s.b),Math.max(s.a,s.b)]:null;}
+  applyStyle(id,k,v){const r=this.selRange();if(!r)return;this.upd(id,p=>{const st=norm(p.text,p.styles);for(let i=r[0];i<=r[1];i++)st[i]={...st[i],[k]:v};return {...p,styles:st};});}
+  applyNl(id,v){const r=this.selRange();if(!r||r[0]===0)return;this.upd(id,p=>{const st=norm(p.text,p.styles);st[r[0]]={...st[r[0]],n:v};return {...p,styles:st};});}
+  resetStyle(id){const r=this.selRange();if(!r)return;this.upd(id,p=>{const st=norm(p.text,p.styles);for(let i=r[0];i<=r[1];i++)st[i]={...DSTY,n:i===r[0]?st[i].n:false};return {...p,styles:st};});}
+  dragStart(e,id){try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-placa',id);const card=e.currentTarget.closest('[data-placa]');if(card)e.dataTransfer.setDragImage(card,24,22);}catch(err){}
+    setTimeout(()=>this.setState({dragId:id,sel:null}),0);}
+  dragOver(e,i){if(!this.state.dragId)return;e.preventDefault();const r=e.currentTarget.getBoundingClientRect();const di=e.clientY<r.top+r.height/2?i:i+1;if(di!==this.state.dropIndex)this.setState({dropIndex:di});}
+  drop(e){e.preventDefault();const s=this.state;if(!s.dragId||s.dropIndex==null)return this.setState({dragId:null,dropIndex:null});
+    const from=s.placas.findIndex(p=>p.id===s.dragId);let to=s.dropIndex;if(to>from)to-=1;const pl=s.placas.slice();const [m]=pl.splice(from,1);pl.splice(to,0,m);
+    this.setState({placas:pl,dragId:null,dropIndex:null});}
+  createPlacas(){const s=this.state;const {items}=parseCopy(s.copyIn);if(!items.length)return;
+    if(s.placas.length&&!s.confirmReplace)return this.setState({confirmReplace:true});
+    const dt=this.defType();
+    this.setState({placas:items.map(x=>mk(x.type||dt,x.text,{align:x.align})),confirmReplace:false,sel:null,splitting:null,editing:null,undo:null});}
+  async copy(){const txt=this.promptText||'';
+    try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}
+    this.setState({copied:true});clearTimeout(this.copyT);this.copyT=setTimeout(()=>this.setState({copied:false}),1800);}
+  updRef(k,patch){this.setState(s=>({refsData:{...s.refsData,[k]:{...s.refsData[k],...patch}}}));}
+  addCat(){const n=String(this.state.newCat||'').trim();if(!n)return;this.setState(s=>({categories:s.categories.includes(n)?s.categories:s.categories.concat(n),config:{...s.config,categoria:n},addingCat:false,newCat:''}));}
+
+  viewPlaca(p,i,c){
+    const s=this.state,id=p.id,isT=p.type==='texto',ws=wordsOf(p.text),len=String(p.text||'').trim().length;
+    const splitting=!!(s.splitting&&s.splitting.id===id),editing=s.editing===id;
+    const sr=s.sel&&s.sel.id===id&&!editing?[Math.min(s.sel.a,s.sel.b),Math.max(s.sel.a,s.sel.b)]:null;
+    const noop=c.from>=0&&(s.dropIndex===c.from||s.dropIndex===c.from+1);
+    const v={id,num:pad2(i+1),numNext:pad2(i+2),typeVal:isT?'TEXTO':'FOOTAGE',isFootage:!isT&&!splitting,isTexto:isT&&!splitting,isSplitting:splitting,
+      text:p.text||'',link:p.link||'',len,countLabel:len+'/'+c.umbral,countColor:len>c.umbral?'var(--warn-ink)':'var(--fg3)',
+      showWarn:!isT&&len>c.umbral&&!p.ignoreWarn&&ws.length>1,
+      onType:val=>this.setType(id,val),onText:e=>this.setText(id,e.target.value),onLink:e=>{const val=e.target.value;this.upd(id,q=>({...q,link:val}));},
+      onSuggestSplit:()=>this.startSplit(id),onIgnore:()=>this.upd(id,q=>({...q,ignoreWarn:true})),
+      cannotSplit:ws.length<2,splitOpacity:ws.length<2?0.4:1,isLast:i===c.total-1,mergeOpacity:i===c.total-1?0.4:1,
+      onStartSplit:()=>splitting?this.setState({splitting:null}):this.startSplit(id),onMerge:()=>this.merge(id),onDuplicate:()=>this.duplicate(id),onDelete:()=>this.remove(id),
+      onDragStart:e=>this.dragStart(e,id),onDragOver:e=>this.dragOver(e,i),
+      dropBefore:!!s.dragId&&!noop&&s.dropIndex===i,dropAfter:!!s.dragId&&!noop&&i===c.total-1&&s.dropIndex===c.total,opacity:s.dragId===id?0.4:1,
+      splitTokens:[],splitA:'',splitB:'',lines:[],pvLines:[],textAlign:'center',alignVal:'Centro',isEditing:false,notEditing:true,isEmptyText:false,
+      hasSel:false,noSel:false,tbWeight:'',tbSize:'',tbPill:false,tbNl:false,canNl:false,selLabel:''};
+    if(splitting){const cut=s.splitting.cut;
+      v.splitTokens=ws.map((w,k)=>({t:w,hasGap:k>0,onGap:()=>this.setState({splitting:{id,cut:k}}),barW:k===cut?'3px':'1px',barBg:k===cut?'var(--fg1)':'var(--gray-300)'}));
+      v.splitA=ws.slice(0,cut).join(' ');v.splitB=ws.slice(cut).join(' ');
+      v.onConfirmSplit=()=>this.confirmSplit();v.onCancelSplit=()=>this.setState({splitting:null});}
+    if(isT){const st=norm(p.text,p.styles),segs=segsOf(p);
+      v.textAlign=p.align==='left'?'left':'center';v.alignVal=p.align==='left'?'Izquierda':'Centro';
+      v.onAlign=val=>this.upd(id,q=>({...q,align:val==='Izquierda'?'left':'center'}));
+      v.isEditing=editing;v.notEditing=!editing;v.isEmptyText=!ws.length;
+      v.onEdit=()=>this.setState({editing:id,sel:null});v.onDoneEdit=()=>this.setState({editing:null});
+      v.onAreaDown=e=>{if(e.target===e.currentTarget)this.setState({sel:null});};
+      const lines=[];segs.forEach(sg=>{if(!lines.length||sg.n)lines.push([]);lines[lines.length-1].push(sg);});
+      v.lines=lines.map(ln=>({segs:ln.map((sg,k)=>({fw:sg.b?700:400,fs:SZ_TOK[sg.sz]||'14px',bg:sg.p?'var(--accent)':'transparent',pad:sg.p?'1px 8px':'0',sep:k<ln.length-1?' ':'',
+        words:sg.words.map((w,j)=>{const wi=sg.start+j,on=!!sr&&wi>=sr[0]&&wi<=sr[1];return {t:w+(j<sg.words.length-1?' ':''),bg:on?'rgba(40,42,45,.14)':'transparent',sh:on?'inset 0 -2px 0 var(--fg1)':'none',onDown:e=>this.wordDown(e,id,wi),onEnter:()=>this.wordEnter(id,wi)};})}))}));
+      v.pvLines=lines.map(ln=>({segs:ln.map((sg,k)=>({text:sg.words.join(' '),fw:sg.b?700:400,fs:SZ_PV[sg.sz]||'7.5px',bg:sg.p?'var(--accent)':'transparent',pad:sg.p?'1px 4px':'0',sep:k<ln.length-1?' ':''}))}));
+      v.hasSel=!!sr;v.noSel=!sr&&!editing;
+      if(sr){const r=st.slice(sr[0],sr[1]+1),all=k=>r.every(x=>x[k]),none=k=>r.every(x=>!x[k]);
+        v.tbWeight=all('b')?'Bold':none('b')?'Book':'';v.tbSize=r.every(x=>x.sz===r[0].sz)?SZ_LBL[r[0].sz]:'';v.tbPill=all('p');v.tbNl=!!st[sr[0]].n;v.canNl=sr[0]>0;
+        v.selLabel=r.length===1?'1 palabra':r.length+' palabras';
+        v.onWeight=val=>this.applyStyle(id,'b',val==='Bold');v.onSize=val=>this.applyStyle(id,'sz',SZ_KEY[val]||'c');
+        v.onPill=()=>this.applyStyle(id,'p',!v.tbPill);v.onNl=()=>this.applyNl(id,!v.tbNl);v.onReset=()=>this.resetStyle(id);}}
+    return v;
+  }
+
+  renderVals(){
+    const s=this.state,cfg=s.config,hl=this.props.highlight??true,single=(this.props.placaSpacing??'Línea en blanco')==='Salto simple';
+    const umbral=numOr(cfg.umbral,45),maxL=Math.max(1,numOr(cfg.maxLineas,2)),fm=FORMATS['Vertical 9:16'];
+    const total=s.placas.length,from=s.dragId?s.placas.findIndex(p=>p.id===s.dragId):-1;
+    const placas=s.placas.map((p,i)=>this.viewPlaca(p,i,{umbral,total,from}));
+    const pr=buildPrompt(cfg,s.placas,single,s.refsData);this.promptText=pr.text;
+    const refBlocks=['notas','refs'].filter(k=>s.refsData[k].on).map(k=>({title:s.refsData[k].title,text:s.refsData[k].text,placeholder:REF_LBL[k],
+      onTitle:e=>this.updRef(k,{title:e.target.value}),onText:e=>this.updRef(k,{text:e.target.value}),onRemove:()=>this.updRef(k,{on:false})}));
+    const parsed=parseCopy(s.copyIn),nItems=parsed.items.length;
+    let copyInfo='Sin contenido';
+    if(nItems){if(parsed.labeled){const nt=parsed.items.filter(x=>x.type==='texto').length,nf=parsed.items.filter(x=>x.type==='footage').length,nu=nItems-nt-nf;copyInfo='Guion etiquetado · '+nf+' FOOTAGE · '+nt+' TEXTO'+(nu?' · '+nu+' sin etiqueta':'');}
+      else copyInfo=nItems+(nItems===1?' línea':' líneas')+' → '+nItems+(nItems===1?' placa ':' placas ')+(this.props.defaultType||'FOOTAGE');}
+    const warns=s.placas.filter(p=>p.type!=='texto'&&!p.ignoreWarn&&String(p.text||'').trim().length>umbral&&wordsOf(p.text).length>1).length;
+    const notes=[];if(warns)notes.push(warns+(warns===1?' placa FOOTAGE supera ':' placas FOOTAGE superan ')+umbral+' caracteres.');
+    if(pr.refsMissing)notes.push('«Incluir enlaces» está activo, pero ninguna placa FOOTAGE tiene enlace.');
+    if(cfg.refs&&!pr.refsIncluded)notes.push('«Incluir referencias» está activo, pero la placa está vacía.');
+    const catOptions=s.categories.includes(cfg.categoria)||!cfg.categoria?s.categories:s.categories.concat(cfg.categoria);
+    return {
+      config:cfg,maxLines:maxL,umbral,pvW:fm.w,pvH:fm.h,ratioLabel:fm.r,
+      onCliente:e=>this.setCfg('cliente',e.target.value),
+      catOptions,onCat:e=>{const v=e.target.value;if(v==='__new')this.setState({addingCat:true,newCat:''});else this.setCfg('categoria',v);},
+      addingCat:s.addingCat,notAddingCat:!s.addingCat,newCat:s.newCat,newCatRef:this.newCatRef,
+      onNewCat:e=>this.setState({newCat:e.target.value}),onNewCatKey:e=>{if(e.key==='Enter')this.addCat();if(e.key==='Escape')this.setState({addingCat:false});},
+      addCat:()=>this.addCat(),cancelCat:()=>this.setState({addingCat:false}),
+      onEtiqueta:e=>this.setCfg('etiqueta',e.target.value),
+      refsOn:!!cfg.refs,refsNum:pad2(total+1),refBlocks,refsEmpty:!refBlocks.length,canAddNotas:!s.refsData.notas.on,canAddRefs:!s.refsData.refs.on,
+      addNotas:()=>this.updRef('notas',{on:true}),addRefs:()=>this.updRef('refs',{on:true}),tRefs:()=>this.setCfg('refs',!cfg.refs),
+      onOpacidad:this.numCfg('opacidad'),onMaxLineas:this.numCfg('maxLineas'),onUmbral:this.numCfg('umbral'),onCierre:this.numCfg('cierre'),
+      tSync:()=>this.setCfg('sync',!cfg.sync),tEnlaces:()=>this.setCfg('enlaces',!cfg.enlaces),
+      configOpen:s.configOpen,toggleConfig:()=>this.setState(t=>({configOpen:!t.configOpen})),configRot:s.configOpen?'rotate(180deg)':'rotate(0deg)',
+      configSummary:s.configOpen?'':[cfg.categoria,'Vertical 9:16'].filter(Boolean).join(' · '),
+      copyOpen:s.copyOpen,toggleCopy:()=>this.setState(t=>({copyOpen:!t.copyOpen})),copyRot:s.copyOpen?'rotate(180deg)':'rotate(0deg)',
+      copyIn:s.copyIn,onCopyIn:e=>this.setState({copyIn:e.target.value,confirmReplace:false}),copyInfo,cannotCreate:!nItems,
+      createPlacas:()=>this.createPlacas(),confirmReplace:s.confirmReplace,notConfirmReplace:!s.confirmReplace,cancelReplace:()=>this.setState({confirmReplace:false}),
+      replaceMsg:'Se reemplazan las '+total+' placas actuales por '+nItems+'.',
+      placas,hasPlacas:total>0,noPlacas:total===0,placasMeta:total?total+(total===1?' placa':' placas')+(pr.refsIncluded?' + referencias':'')+' + cierre':'',
+      addPlaca:()=>this.addPlaca(),loadDemo:()=>this.setState({copyIn:DEMO_COPY,placas:demoPlacas(),sel:null,splitting:null,editing:null}),
+      cierreNum:pad2(total+(pr.refsIncluded?2:1)),cierreDur:numOr(cfg.cierre,3),
+      typeOptions:['FOOTAGE','TEXTO'],alignOptions:['Centro','Izquierda'],weightOptions:['Book','Bold'],sizeOptions:['Chico','Mediano','Grande'],
+      onListDragOver:e=>{if(this.state.dragId)e.preventDefault();},onDrop:e=>this.drop(e),onDragEnd:()=>this.setState({dragId:null,dropIndex:null}),
+      promptLines:pr.lines.map(l=>({parts:l.map(x=>({t:x.t,isLbl:hl&&x.k==='lbl',isTag:hl&&x.k==='tag',isTxt:!hl||x.k==='txt'}))})),
+      promptMeta:total+(total===1?' placa':' placas')+(pr.refsIncluded?' + referencias':'')+' + cierre · '+pr.text.length.toLocaleString('es-ES')+' caracteres',
+      copy:()=>this.copy(),copied:s.copied,notCopied:!s.copied,footNote:notes.join(' '),
+      confirmNew:s.confirmNew,notConfirmNew:!s.confirmNew,askNew:()=>this.setState({confirmNew:true}),cancelNew:()=>this.setState({confirmNew:false}),
+      doNew:()=>this.setState({copyIn:'',placas:[],refsData:{notas:{...REF_DEF.notas},refs:{...REF_DEF.refs}},confirmNew:false,confirmReplace:false,sel:null,splitting:null,editing:null,undo:null,copyOpen:true}),
+      hasUndo:!!s.undo,undoLabel:s.undo?'Placa '+pad2(s.undo.index+1)+' eliminada':'',doUndo:()=>this.undoDelete()
+    };
+  }
+}
+</script>
+</body>
+</html>
